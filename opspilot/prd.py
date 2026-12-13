@@ -9,7 +9,7 @@ import copy
 from opspilot import audit
 from opspilot.db import now_iso
 
-SECTIONS = ["title", "problem_statement", "background", "affected_users", "goals", "non_goals",
+SECTIONS = ["title", "problem_statement", "background", "affected_users", "goals", "non_goals", "constraints",
             "current_state", "proposed_solution", "alternatives_considered", "requirements",
             "decisions", "edge_cases", "acceptance_criteria", "success_metrics", "dependencies",
             "risks", "open_questions", "assumptions", "engineering_tickets"]
@@ -99,7 +99,7 @@ def apply_requirements(store, case_id, content, items, default_stakeholder):
             store.insert("conflicts", {
                 "id": conflict_id, "case_id": case_id, "prd_id": content.get("prd_id"), "topic": topic,
                 "existing": {"decision_id": cur["id"], "value": cur["value"], "status": cur["status"],
-                             "by": cur.get("agreed_by") or cur["proposed_by"]},
+                             "by": cur.get("agreed_by") or cur["proposed_by"], "proposed_by": cur["proposed_by"]},
                 "proposed": {"value": value, "by": who, "statement": item.get("statement", "")},
                 "status": "open", "created_at": now_iso()})
             cur["contested_by"] = conflict_id
