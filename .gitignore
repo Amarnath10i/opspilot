@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+var/
+*.db
+*.db-wal
+*.db-shm
+sandbox/collections_app/data/
+sandbox/collections_app/logs/
+evals/results/*.tmp
+.pytest_cache/
+.idea/
+.vscode/
