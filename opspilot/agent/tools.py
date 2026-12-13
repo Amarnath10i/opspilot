@@ -29,6 +29,7 @@ AUTONOMY_SCOPES = {
     "propose_fix": {"state", "conversation", "read", "sandbox", "propose"},
 }
 ROLES_FOR_ROUTING = ["engineer", "pm", "compliance", "admin"]
+INVESTIGATIVE = {"read_logs", "query_db", "call_api", "read_config", "run_tests", "search_code", "read_file"}
 
 
 class ToolError(Exception):
@@ -157,6 +158,9 @@ class ToolGateway:
             T("add_knowledge", "propose", "Save a lesson (e.g. a resolved bug) to the knowledge base.",
               {"kind": _s("resolved_bug|runbook|product_doc"), "title": _s("title"), "body": _s("body"),
                "topic": _s("topic")}, self.add_knowledge, required=["kind", "title", "body"]),
+            T("reopen_case", "state", "Reopen the case because the delivered resolution did not solve the problem. "
+              "Archives the current investigation cycle and starts a fresh one.", {"reason": _s("why")},
+              self.reopen_case, required=["reason"]),
         ]
 
     def specs(self, autonomy):
@@ -178,9 +182,12 @@ class ToolGateway:
             missing = [p for p in tool.required if p not in (action.args or {})]
             if missing:
                 raise ToolError(f"missing arguments: {missing}")
-            if self.rt.faults.active(f"tool_down:{tool.name}") or self.rt.faults.active("tool_down:*"):
+            if self.rt.faults.active(f"tool_down:{tool.name}") or \
+                    (self.rt.faults.active("tool_down:*") and tool.scope in ("read", "sandbox")):
                 raise ToolError(f"injected fault: {tool.name} integration unavailable")
             data = tool.handler(case, state, dict(action.args or {}))
+            if tool.name in INVESTIGATIVE and state["phase"] in ("intake", "reopened"):
+                self._set_phase(case, state, "investigating")
         except (ToolError, IntegrationError, KeyError, ValueError, TypeError, OSError) as exc:
             error = f"{type(exc).__name__}: {exc}" if not isinstance(exc, (ToolError, IntegrationError)) else str(exc)
         latency = int((time.perf_counter() - started) * 1000)
@@ -554,7 +561,12 @@ class ToolGateway:
             return {"stored_as_fact": len(items)}
         content, result = prdlib.apply_requirements(self.rt.store, case["id"], existing["content"], items, author)
         if result["added"] or result["updated"] or result["conflicts"]:
-            status = "has_conflicts" if result["conflicts"] else existing["status"]
+            if result["conflicts"]:
+                status = "has_conflicts"
+            elif existing["status"] == "approved":
+                status = "amended"   # additions to an approved PRD need re-approval
+            else:
+                status = existing["status"]
             note = f"stakeholder input from {author}: " + json.dumps({k: v for k, v in result.items() if v})
             prdlib.save_version(self.rt.store, case["id"], existing["prd_id"], content, status, note, "agent")
         return result
@@ -579,7 +591,9 @@ class ToolGateway:
             target = target or case["id"]
         approval_id = self._new_approval(case, state, kind, target, args["summary"])
         self._set_phase(case, state, "awaiting_approval")
-        self._say(case, args["summary"], {"kind": "approval_request", "approval": approval_id})
+        role = {"prd": "product (PM)", "conflict": "product (PM)", "compliance_exception": "compliance"}[kind]
+        self._say(case, f"I've asked the {role} team for a decision ({approval_id}) and will chase it if it "
+                        f"stalls:\n{args['summary']}", {"kind": "approval_request", "approval": approval_id})
         return {"approval_id": approval_id}
 
     def notify(self, case, state, args):
@@ -589,6 +603,18 @@ class ToolGateway:
             notify_user(self.rt.store, case["id"], args["user_id"], args["subject"], args["body"])
             return {"sent_to": [args["user_id"]]}
         raise ToolError("give role or user_id")
+
+    def reopen_case(self, case, state, args):
+        cycle = state["cycle"]
+        state["previous_cycles"].append({
+            "cycle": cycle, "reason": args["reason"], "phase_before": state["phase"], "at": now_iso(),
+            "hypotheses": [h["statement"] + f" [{h['status']}]" for h in state["hypotheses"] if h.get("cycle") == cycle],
+            "attempts": [a["n"] for a in state["fix_attempts"] if a["cycle"] == cycle]})
+        state["cycle"] = cycle + 1
+        state["pending_slots"] = []
+        self._set_phase(case, state, "reopened")
+        audit.record(self.rt.store, case["id"], "agent", "case_reopened", cycle=state["cycle"], reason=args["reason"])
+        return {"cycle": state["cycle"]}
 
     def add_knowledge(self, case, state, args):
         item = self.rt.kb.add(args["kind"], args["title"], args["body"], topic=args.get("topic"),
