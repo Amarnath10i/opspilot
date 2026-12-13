@@ -991,8 +991,8 @@ class HeuristicBrain(Brain):
         s = ctx.state
         attempts = current_attempts(s)
         failed = [a for a in attempts if a["status"] == "tests_failed"]
-        text = (f"Found the cause. For {fact(s, 'date')}, {comp['api']['name']} returned {c.get('actual')} while "
-                f"{comp['reference_api']['name']} returned {c.get('reference')} (gap {c.get('discrepancy')}). "
+        text = (f"Found the cause. For {fact(s, 'date')}, {comp['api']['name']} returns {c['actual']:,.2f} while "
+                f"{comp['reference_api']['name']} returns {c['reference']:,.2f} (gap {c['discrepancy']:,.2f}). "
                 if c.get("discrepancy") is not None else "Found the cause. ")
         text += f"Root cause: {attempts[-1]['hypothesis']} "
         if failed:
