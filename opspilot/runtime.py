@@ -21,7 +21,11 @@ class Runtime:
         self.settings = settings or Settings()
         data = self.settings.data_dir
         if fresh and data.exists():
-            shutil.rmtree(data, ignore_errors=True)
+            logger = logging.getLogger("opspilot")
+            for handler in list(logger.handlers):
+                handler.close()
+                logger.removeHandler(handler)
+            shutil.rmtree(data)
         data.mkdir(parents=True, exist_ok=True)
         self._configure_logging()
         self.store = Store(self.settings.db_path)
@@ -41,11 +45,14 @@ class Runtime:
 
     def _configure_logging(self):
         logger = logging.getLogger("opspilot")
-        if not logger.handlers:
-            handler = logging.FileHandler(self.settings.data_dir / "opspilot.log", encoding="utf-8")
-            handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
-            logger.addHandler(handler)
-            logger.setLevel(logging.INFO)
+        for old in list(logger.handlers):
+            old.close()
+            logger.removeHandler(old)
+        handler = logging.FileHandler(self.settings.data_dir / "opspilot.log", encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        logger.propagate = False
 
     def _record_llm(self, case_id, ok, latency_ms, prompt_tokens=0, completion_tokens=0, error=None):
         s = self.settings
