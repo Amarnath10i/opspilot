@@ -39,6 +39,14 @@ Without an LLM key, the platform runs on its deterministic decision policy. To u
 chat-completions endpoint with tool calling works (OpenAI, Azure OpenAI, OpenRouter, Groq, vLLM,
 Ollama).
 
+### Deploy (free, Render)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Amarnath10i/opspilot)
+
+[render.yaml](render.yaml) defines a free web service that runs the deterministic policy, so no API
+key is needed. Free instances sleep after about 15 minutes idle, so the first request takes up to a
+minute. Demo data resets when the instance restarts.
+
 ### Docker
 
 ```bash
@@ -110,7 +118,7 @@ docs/                      architecture, decisions, evaluation, limitations, dem
 
 | deliverable | where |
 |---|---|
-| Deployable application | `python -m opspilot`, [Dockerfile](Dockerfile), [docker-compose.yml](docker-compose.yml) |
+| Deployable application | `python -m opspilot`, [render.yaml](render.yaml), [Dockerfile](Dockerfile), [docker-compose.yml](docker-compose.yml) |
 | Source code with commit history | this repository |
 | Architecture documentation | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Sandbox application | [sandbox/collections_app](sandbox/collections_app/README.md) |
