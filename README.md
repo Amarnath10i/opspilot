@@ -39,13 +39,18 @@ Without an LLM key, the platform runs on its deterministic decision policy. To u
 chat-completions endpoint with tool calling works (OpenAI, Azure OpenAI, OpenRouter, Groq, vLLM,
 Ollama).
 
-### Deploy (free, Render)
+### Hosted deployment
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Amarnath10i/opspilot)
+**Vercel (free Hobby plan):**
+1. Import this repository at [vercel.com/new](https://vercel.com/new).
+2. Deploy. [vercel.json](vercel.json) selects FastAPI, and [index.py](index.py) is the entry point.
+   No environment variables are required.
 
-[render.yaml](render.yaml) defines a free web service that runs the deterministic policy, so no API
-key is needed. Free instances sleep after about 15 minutes idle, so the first request takes up to a
-minute. Demo data resets when the instance restarts.
+Storage on Vercel is the instance's temp directory, so demo data resets when an idle instance is
+recycled.
+
+**Any container or Python host:** [render.yaml](render.yaml) is a ready blueprint for Render. The
+start command elsewhere is `uvicorn opspilot.api:app --host 0.0.0.0 --port $PORT`.
 
 ### Docker
 
