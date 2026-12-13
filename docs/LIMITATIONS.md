@@ -7,8 +7,8 @@ These are stated plainly so reviewers know where the edges are.
   patterns and the service catalog. Phrasing far from its vocabulary falls back to clarifying
   questions or escalation, never to a confident wrong action, but it can feel rigid. The LLM
   brain is the intended mode for open-ended language.
-- **The LLM brain has been exercised less than the heuristic.** Its interface, retries, fallback
-  and cost tracking are covered by tests with a stubbed endpoint. The published evaluation numbers
+- **The LLM brain has been exercised less than the heuristic.** Tool-call parsing, usage tracking
+  and fallback are covered by tests with a stubbed endpoint; retry behaviour is not. The published evaluation numbers
   are for the heuristic brain only. Running `evals/run_evals.py --brain llm` against a real model
   is the next step.
 - **Mixed requests are not split.** "The dashboard is wrong and also add an export button" is
