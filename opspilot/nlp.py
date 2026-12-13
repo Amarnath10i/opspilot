@@ -93,7 +93,9 @@ def parse_times(text):
     return out
 
 
-_AMOUNT = re.compile(r"(?:₹|rs\.?|inr)?\s?(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\s*(?:am|pm|:|st|nd|rd|th|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|%|-\d))", re.I)
+_AMOUNT = re.compile(r"(?:₹|rs\.?|inr)?\s?(?<![\d.,:-])(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d,])"
+                     r"(?!\s*(?:am|pm|:|st|nd|rd|th|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|%|-\d|seconds|secs|"
+                     r"minutes|mins|hours|hrs|days))", re.I)
 
 
 def parse_amounts(text):
