@@ -30,7 +30,8 @@ BUG_WORDS = [(r"\bfix\b", 2.0), (r"please fix", 1.0), (r"\bbug\b", 2.0), (r"inco
              (r"not working|broken|error|crash|fail", 2.0), (r"not receiving|not received|not getting|stopped", 2.0),
              (r"\bslow\b|lag|timeout|takes (too )?long", 2.0), (r"\bissue\b|problem", 0.5)]
 FEATURE_WORDS = [(r"\bneed\b|\bwant\b|would like|should be able|\bability\b|\boption to\b", 1.5),
-                 (r"\bnew\b|\badd\b|introduce|build", 1.0), (r"\bai\b|automat", 1.0), (r"improve|increase|boost|reduce", 1.0)]
+                 (r"\bnew\b|\badd\b|introduce|build", 1.0), (r"\bai\b|automat", 1.0), (r"improve|increase|boost|reduce", 1.0),
+                 (r"productiv|efficien|throughput|utili[sz]ation", 1.0), (r"do something|help us|figure out", 0.5)]
 ENHANCEMENT_WORDS = [(r"\bexisting\b|current|better|enhance|extend|also", 1.0), (r"\boption to\b|download|export", 1.0)]
 CONFIG_WORDS = [(r"not allow|not allowed|blocked|restrict|permission|access denied|disabled", 1.5),
                 (r"\b(after|before)\s+\d", 1.0), (r"setting|configur|limit|threshold|window", 1.0),

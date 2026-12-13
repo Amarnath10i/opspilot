@@ -413,7 +413,8 @@ class HeuristicBrain(Brain):
         s = ctx.state
         comp = self._component(ctx)
         category = symptom_category(s["opening"])
-        missing = self._missing_bug_slots(s, comp, category)
+        asked = {x for q in s["asked"] for x in q["slots"]}
+        missing = [m for m in self._missing_bug_slots(s, comp, category) if m not in asked]
         if missing and s["phase"] in ("intake", "reopened") and self._can_ask(ctx):
             return self._ask(ctx, missing[:3], category)
         return self._investigate(ctx, comp, category)
