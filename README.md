@@ -14,6 +14,9 @@ It ships with a sandbox collections service (dashboard, dialer, WhatsApp reminde
 that contains planted defects, intentional restrictions and misconfigurations, so every workflow
 can be exercised end to end.
 
+**Live demo:** https://opspilot-brown-beta.vercel.app. Pick a user in the top-right switcher.
+[docs/DEMO.md](docs/DEMO.md) has a walkthrough of every scenario.
+
 ## Quick start
 
 Requires Python 3.10+.
@@ -123,7 +126,7 @@ docs/                      architecture, decisions, evaluation, limitations, dem
 
 | deliverable | where |
 |---|---|
-| Deployable application | `python -m opspilot`, [render.yaml](render.yaml), [Dockerfile](Dockerfile), [docker-compose.yml](docker-compose.yml) |
+| Deployable application | [live demo](https://opspilot-brown-beta.vercel.app), `python -m opspilot`, [render.yaml](render.yaml), [Dockerfile](Dockerfile), [docker-compose.yml](docker-compose.yml) |
 | Source code with commit history | this repository |
 | Architecture documentation | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Sandbox application | [sandbox/collections_app](sandbox/collections_app/README.md) |
